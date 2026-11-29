@@ -10,6 +10,26 @@ repo made.
 
 Newest entries first, grouped by job.
 
+## Server-pinned raw_exec jobs
+
+### 2026-11-29
+
+- **Constrained to the `cosmonautical` inventory group** (`${meta.inventory_groups}`
+  `set_contains "cosmonautical"`): guacamole, keycloak, nextcloud (+ cron, preview-generate,
+  roms-scan, s3-backup), open-webui, openldap, postgres, postgres-backup, radarr, redis, romm,
+  sabnzbd, seaweedfs-filer, semaphore, slskd, sonarr, traefik.
+- Why: hubble (10.10.37.67), an Intel Mac in the `iot` group, is a client in the same
+  `cosmonautical` datacenter with `raw_exec`. These jobs only had `distinct_hosts` (or nothing),
+  so when taurus rebooted, Nomad placed the taurus Redis sentinel and Semaphore on hubble. Both
+  failed (no `redis-sentinel`, no `psql`), and Semaphore's unlimited reschedule kept picking
+  hubble. That left 2/3 sentinels and Semaphore down until hubble was made ineligible.
+- Left alone: home-assistant (zigbee2mqtt runs on hubble on purpose), container-only jobs
+  (hubble has no container driver), jobs already pinned by hostname (audiomuse-ai, jellyfin,
+  lidarr, mlx, seaweedfs-nfs-backup), and the seaweedfs system job (hubble lacks the
+  `seaweedfs-data` host volume, so it's never placed there).
+- `nomad job plan`: in-place for every running group, Postgres and Redis included, so no
+  restarts. Semaphore's plan replaces its failed hubble alloc.
+
 ## ollama
 
 ### 2026-11-24
