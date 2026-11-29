@@ -1,5 +1,11 @@
 job "nextcloud-s3-backup" {
   datacenters = ["cosmonautical"]
+
+  constraint {
+    attribute = "${meta.inventory_groups}"
+    operator  = "set_contains"
+    value     = "cosmonautical"
+  }
   type        = "batch"
 
   periodic {
