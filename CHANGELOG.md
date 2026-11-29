@@ -22,6 +22,13 @@ Newest entries first, grouped by job.
 
 ## mlx
 
+### 2026-11-29
+
+- **Rank 0 uses `rdma_en4`.** The Thunderbolt 5 cable was replaced, and on
+  taurus it now sits in Thunderbolt 3 (`en4`) instead of Thunderbolt 1
+  (`en2`). Orion's end is still `en3`. Nomadintosh's `thunderbolt_link`
+  inventory for taurus moved to `en4` too.
+
 ### 2026-11-25
 
 - **Down since 2026-11-24 19:08.** Rank 0 failed its health check and was
