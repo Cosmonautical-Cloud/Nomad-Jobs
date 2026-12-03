@@ -10,6 +10,29 @@ repo made.
 
 Newest entries first, grouped by job.
 
+## dispatcharr
+
+### 2026-12-03
+
+- **`/data` is local; NFS is only a backup.** Container tasks' NFS bind
+  mounts kept going stale (EBADF on `/data/plugins`, 2026-11-29 and
+  2026-11-30) while the host's own mount was fine. Both containers now bind
+  only `$NOMAD_ALLOC_DIR/dispatcharr-data` on a sticky, migrating ephemeral
+  disk, the same pattern as the jellify game servers. `seed-data` restores
+  it from `/Volumes/Cosmonautical/dispatcharr` on a fresh alloc;
+  `sync-data` rsyncs it back every 5 minutes and on shutdown.
+- **Fixes a reschedule trap.** #35 dropped the orion pin, but `/data` was
+  still the host path `~/dispatcharr-local/data`, which only exists on
+  orion. Anywhere else it would have started with an empty `/data`.
+- The volume binds spell out `/opt/nomad/alloc/${NOMAD_ALLOC_ID}/alloc/...`:
+  `nomad-driver-container` reports image isolation, so `${NOMAD_ALLOC_DIR}`
+  in task config interpolates to the in-container `/alloc`.
+- `/Volumes/Cosmonautical/dispatcharr` was seeded by hand from orion's
+  `~/dispatcharr-local/data` (minus `cache/`, `logs/`, and the unused
+  embedded-Postgres `db/`) plus the old `dispatcharr-plugins` share. The old
+  `dispatcharr-{backups,recordings,uploads,plugins}` shares and orion's
+  local dir are no longer used.
+
 ## ollama
 
 ### 2026-11-24
