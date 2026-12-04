@@ -99,6 +99,17 @@ Newest entries first, grouped by job.
 
 ## open-webui
 
+### 2026-12-04
+
+- **`install` artifacts moved from `local/` to `tmp/`.** The sticky
+  ephemeral disk migrates each task's `local/` into the new alloc, so the
+  uv 0.13.9 → 0.13.12 / open-webui 0.13.4 → 0.13.5 bump left both versions
+  side by side. The `uv-*.data` glob then matched two paths, `chmod` failed,
+  and `install` crash-looped until the alloc failed. The task's `tmp/` isn't
+  migrated, so each alloc only sees the artifacts from its own job version.
+  (The venv was never affected: it lives in `alloc/`, outside `alloc/data`,
+  so it's rebuilt for every new alloc.)
+
 ### 2026-11-24
 
 - **Ollama connection dropped** with the `ollama` job:
