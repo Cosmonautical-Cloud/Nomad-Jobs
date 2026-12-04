@@ -34,7 +34,7 @@ job "mlx" {
 
         options {
           archive  = "zip"
-          checksum = "sha256:66c512266d633bef48384a1f53003f41f2a8e7b36fe6e7fbfd3e0fd52d96fa63"
+          checksum = "sha256:b936899bf70be332514f79d405d9c5ffaf9b3a76b9a300b6d377e3b5bc6ecb83"
         }
       }
 
@@ -160,7 +160,7 @@ job "mlx" {
 
         options {
           archive  = "zip"
-          checksum = "sha256:66c512266d633bef48384a1f53003f41f2a8e7b36fe6e7fbfd3e0fd52d96fa63"
+          checksum = "sha256:b936899bf70be332514f79d405d9c5ffaf9b3a76b9a300b6d377e3b5bc6ecb83"
         }
       }
 
