@@ -34,7 +34,7 @@ job "open-webui" {
       }
 
       artifact {
-        source      = "https://files.pythonhosted.org/packages/py3/o/open-webui/open_webui-0.13.4-py3-none-any.whl"
+        source      = "https://files.pythonhosted.org/packages/py3/o/open-webui/open_webui-0.13.5-py3-none-any.whl"
         destination = "local/wheels"
 
         options {
