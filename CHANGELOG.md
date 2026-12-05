@@ -20,8 +20,8 @@ Newest entries first, grouped by job.
   `$NOMAD_ALLOC_DIR/romm-data/{assets,config,resources}` on a sticky,
   migrating 4 GB ephemeral disk (~1.6 GB in use at the time). `seed-data`
   restores `/Volumes/Cosmonautical/romm` into a fresh alloc and skips NFS
-  entirely once seeded, so a restart during an NFS outage still comes up
-  (dispatcharr's `seed-data` still waits for NFS first). `sync-data` rsyncs
+  entirely once seeded, so a restart during an NFS outage still comes up.
+  `sync-data` rsyncs
   `assets/` back every 2 minutes and `resources/` every 30, both on
   shutdown, without `--delete`.
 - `ensure-config` is folded into `seed-data` and writes `config.yml` into
