@@ -37,11 +37,35 @@ on disk (`POST`ing a new platform without write access fails with
 library alongside Nextcloud — worth keeping in mind if the two ever fight
 over the same file, though in practice RomM only creates platform folders
 and writes files a user explicitly uploads/renames through its own UI.
-RomM's `assets` (saves/states),
-`config`, and `resources` (downloaded cover art/screenshots) volumes are
-on NFS at `/Volumes/Cosmonautical/romm/{assets,config,resources}` — these
-three directories need to exist on the NAS before first deploy (same
-manual-pre-creation expectation as other jobs' NFS-backed paths here).
+### assets, config, resources: local disk, NFS backup
+
+RomM's `assets` (saves, states, screenshots; ~200 MB), `config` and
+`resources` (downloaded cover art and metadata; ~1.4 GB, ~100k files) live
+on the node's own disk, in the alloc dir (`$NOMAD_ALLOC_DIR/romm-data`, on
+a sticky, migrating 4 GB ephemeral disk). `/Volumes/Cosmonautical/romm` is
+only a backup. This is the same pattern as [`dispatcharr`](../dispatcharr):
+container NFS bind mounts kept going stale (EBADF) while the host's own
+mount was fine.
+
+- `seed-data` (prestart) restores `/Volumes/Cosmonautical/romm` into a
+  fresh alloc, skipping `resources/tmp/`. Once the alloc dir is seeded
+  (the normal case after a restart or in-place update, since the disk is
+  sticky) it doesn't touch NFS at all, so a restart during an NFS outage
+  still comes up. On a fresh alloc it fails rather than starting RomM with
+  empty assets if the share isn't mounted. It then writes `config.yml`
+  (below).
+- `sync-data` (poststart sidecar) rsyncs `assets/` back every 2 minutes and
+  `resources/` every 30 minutes (walking ~100k files over NFS is slow, and
+  it can all be re-scraped), and both once more on shutdown, `assets/`
+  first because the client caps `kill_timeout` at 30s. `config/` isn't
+  synced: `seed-data` rewrites it on every deploy anyway. The sync never
+  deletes, so a file removed in RomM stays in the backup until removed
+  there too.
+
+**The ROM library is still on NFS.** `/Volumes/ROMs` is 1.3 TB and shared
+with `nextcloud-roms-scan`, so it's still bind-mounted directly. If that
+mount goes stale, RomM's UI, logins and saves keep working, but scans and
+ROM downloads fail until the mount recovers and the `romm` task restarts.
 
 **`config/config.yml` needs real content, not just the empty file RomM
 creates on its own.** RomM 5.x no longer auto-detects a `{platform}/roms/{game}`
@@ -51,10 +75,10 @@ share) — without an explicit declaration it logs a `CRITICAL` from
 `config_manager` and the startup script exits, which looks from the Nomad
 side like a plain crash loop (exit 0, no error visible in `container logs`
 unless you catch a still-running instance and read past "Running database
-migrations"). Found 2026-09-30 (see `CHANGELOG.md`) — fixed the same way as
-`slskd`/`sabnzbd`'s `ensure-backup-bucket`: an idempotent `ensure-config`
-prestart task (re-run on every deploy) writes it straight onto the
-NFS-backed `config/` volume, not into the container's own `/local`:
+migrations"). Found 2026-09-30 (see `CHANGELOG.md`). `seed-data` writes it into the
+local `config/` dir on every deploy, after seeding (it used to be a
+separate `ensure-config` task writing to NFS; see `CHANGELOG.md`,
+2026-12-04), not into the container's own `/local`:
 
 ```yaml
 filesystem:
@@ -64,7 +88,8 @@ filesystem:
 ```
 
 Self-healing on every redeploy — if `config/` is ever wiped, the next deploy
-recreates this file before the `romm` task starts.
+recreates this file before the `romm` task starts. It also overwrites any
+change made to it through RomM's UI.
 
 **Live emulation, not server-side**: RomM's in-browser play (EmulatorJS)
 runs the emulator core as WebAssembly in the user's browser - this job's

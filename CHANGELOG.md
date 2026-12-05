@@ -10,6 +10,29 @@ repo made.
 
 Newest entries first, grouped by job.
 
+## romm
+
+### 2026-12-04
+
+- **assets/config/resources are local; NFS is only a backup.** Same fix as
+  dispatcharr's 2026-12-03 entry: RomM had to be restarted by hand on
+  2026-11-30 and 2026-12-02 during the NFS trouble. The container now binds
+  `$NOMAD_ALLOC_DIR/romm-data/{assets,config,resources}` on a sticky,
+  migrating 4 GB ephemeral disk (~1.6 GB in use at the time). `seed-data`
+  restores `/Volumes/Cosmonautical/romm` into a fresh alloc and skips NFS
+  entirely once seeded, so a restart during an NFS outage still comes up
+  (dispatcharr's `seed-data` still waits for NFS first). `sync-data` rsyncs
+  `assets/` back every 2 minutes and `resources/` every 30, both on
+  shutdown, without `--delete`.
+- `ensure-config` is folded into `seed-data` and writes `config.yml` into
+  the local `config/` dir: Nomad starts prestart tasks in parallel, so a
+  separate task could race the seed's rsync.
+- `/Volumes/ROMs` (1.3 TB, shared with `nextcloud-roms-scan`) stays a
+  direct NFS bind mount, so a stale ROM library mount still breaks scans and
+  downloads.
+- `kill_timeout` is `30s`, the client's `max_kill_timeout`; dispatcharr's
+  `60s` is silently capped to that.
+
 ## dispatcharr
 
 ### 2026-12-03
