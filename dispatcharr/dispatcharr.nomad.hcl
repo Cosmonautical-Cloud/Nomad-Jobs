@@ -34,23 +34,26 @@ job "dispatcharr" {
           "-c",
           <<-EOT
           set -eu
-          attempts=0
-          until /sbin/mount | /usr/bin/grep -Fq " on /Volumes/Cosmonautical (nfs"; do
-            attempts=$((attempts + 1))
-            if [ "$attempts" -ge 30 ]; then
-              echo "Cosmonautical NFS mount did not appear" >&2
-              exit 1
-            fi
-            /bin/sleep 2
-          done
-
           durable_dir="/Volumes/Cosmonautical/dispatcharr"
           local_dir="$NOMAD_ALLOC_DIR/dispatcharr-data"
 
-          # Fails (and so fails the task) if the share is mounted but unusable.
-          mkdir -p "$durable_dir" "$local_dir"
+          # Once seeded (any restart on the same node, since the disk is
+          # sticky), don't touch NFS at all, so an NFS outage can't block it.
+          if [ -e "$local_dir/.seeded" ]; then
+            echo "local data already seeded"
+          else
+            attempts=0
+            until /sbin/mount | /usr/bin/grep -Fq " on /Volumes/Cosmonautical (nfs"; do
+              attempts=$((attempts + 1))
+              if [ "$attempts" -ge 30 ]; then
+                echo "Cosmonautical NFS mount did not appear" >&2
+                exit 1
+              fi
+              /bin/sleep 2
+            done
 
-          if [ ! -e "$local_dir/.seeded" ]; then
+            # Fails (and so fails the task) if the share is mounted but unusable.
+            mkdir -p "$durable_dir" "$local_dir"
             echo "no local data found, restoring from $durable_dir"
             /usr/bin/rsync -a "$durable_dir/" "$local_dir/"
             touch "$local_dir/.seeded"
@@ -107,7 +110,8 @@ job "dispatcharr" {
         memory = 64
       }
 
-      kill_timeout = "60s"
+      # Client max_kill_timeout is 30s; anything longer is silently capped.
+      kill_timeout = "30s"
     }
 
     task "dispatcharr" {

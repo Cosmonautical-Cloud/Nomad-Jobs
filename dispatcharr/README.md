@@ -16,11 +16,14 @@ if `postgres`'s or `redis`'s Consul service naming ever changes.
 All of `/data` lives on the node's own disk, in the alloc dir
 (`$NOMAD_ALLOC_DIR/dispatcharr-data`, on a sticky, migrating ephemeral
 disk). NFS is only a backup: `seed-data` (prestart) restores
-`/Volumes/Cosmonautical/dispatcharr` into a fresh alloc, and `sync-data`
-(poststart sidecar) rsyncs it back every 5 minutes and once more on
-shutdown, skipping `cache/`, `logs/`, `db/` and `*.pid`. The sync never
-deletes, so a file removed locally stays in the backup until removed there
-too. Nothing NFS-backed is bind-mounted into the containers.
+`/Volumes/Cosmonautical/dispatcharr` into a fresh alloc. Once the alloc
+dir is seeded (any restart on the same node) it doesn't touch NFS at all,
+so a restart during an NFS outage still comes up. `sync-data` (poststart
+sidecar) rsyncs it back every 5 minutes and once more on shutdown (within
+the client's 30s `max_kill_timeout`), skipping `cache/`, `logs/`, `db/` and
+`*.pid`. The sync never deletes, so a file removed locally stays in the
+backup until removed there too. Nothing NFS-backed is bind-mounted into the
+containers.
 
 ## Consul KV keys
 
