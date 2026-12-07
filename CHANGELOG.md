@@ -35,6 +35,16 @@ Newest entries first, grouped by job.
 
 ## dispatcharr
 
+### 2026-12-05
+
+- **`seed-data` skips NFS once seeded.** It used to wait up to 60s for the
+  Cosmonautical NFS mount before checking `.seeded`, so even a restart on
+  the same node, with `/data` already local, failed while NFS was down. It
+  now checks `.seeded` first and only waits for NFS when it has to restore,
+  the same as romm and penpot (2026-12-04).
+- `sync-data`'s `kill_timeout` is `30s`, the client's `max_kill_timeout`.
+  The `60s` it had was silently capped to that anyway.
+
 ### 2026-12-03
 
 - **`/data` is local; NFS is only a backup.** Container tasks' NFS bind
