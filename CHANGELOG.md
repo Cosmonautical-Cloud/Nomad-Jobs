@@ -288,6 +288,22 @@ Newest entries first, grouped by job.
 
 ## traefik
 
+### 2026-12-06
+
+- **Added a `bedrock-signaling` TCP entrypoint on `:19132`, next to the
+  existing `bedrock` UDP one.** Geyser now defaults to NetherNet and has
+  dropped RakNet-only mode (GeyserMC 2026-10-26 / 2026-10-31). Every Bedrock
+  join starts with an HTTP signaling request to Geyser on TCP 19132, then
+  moves to WebRTC on UDP 19132. With only the UDP entrypoint, signaling hit a
+  closed port on this host and every client failed with "Terracotta" /
+  `InitialConnection-149`. The jellify `minecraft` job tags its
+  `minecraft-bedrock` service with the matching TCP router.
+- **Raised the `bedrock` entrypoint's UDP session timeout from Traefik's 3s
+  default to 60s.** A WebRTC session pins to its 5-tuple. If Traefik expires
+  the session during a gap in client traffic and opens a new one, Geyser sees
+  a different source port and the connection breaks. RakNet tolerated this;
+  NetherNet doesn't.
+
 ### 2026-10-13
 
 - **Added a dedicated `accessLog` for fail2ban.** Only 403/404/418/999
