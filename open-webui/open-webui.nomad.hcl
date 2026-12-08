@@ -24,7 +24,7 @@ job "open-webui" {
       }
 
       artifact {
-        source      = "https://files.pythonhosted.org/packages/py3/u/uv/uv-0.13.12-py3-none-macosx_11_0_arm64.whl"
+        source      = "https://files.pythonhosted.org/packages/py3/u/uv/uv-0.13.13-py3-none-macosx_11_0_arm64.whl"
         destination = "tmp/uv"
 
         options {
