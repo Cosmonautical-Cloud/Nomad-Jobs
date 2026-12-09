@@ -22,7 +22,16 @@ Notable pieces:
   rules pointed at whichever host currently holds this job's alloc, reading
   target Nomad variables (`nomad/jobs/minecraft`, `nomad/jobs/valheim`) for
   the rule IDs to update. Only runs if those variables are set, so it's a
-  no-op when minecraft/valheim aren't deployed.
+  no-op when minecraft/valheim aren't deployed. It targets the node's
+  `attr.unique.network.ip-address` and refuses anything outside
+  10.10.37.0/24. It used to take the first `ifconfig` address, which on orion
+  was the Thunderbolt link, so every rule pointed at 172.31.250.2 while the
+  script logged success (#55/#56).
+- **`bedrock` (UDP) + `bedrock-signaling` (TCP), both `:19132`** — Geyser
+  defaults to NetherNet, where every Bedrock join starts with an HTTP
+  signaling request over TCP. Without the TCP entrypoint, clients fail with
+  `Terracotta` / `InitialConnection-149`. The UDP session timeout is 60s so
+  WebRTC sessions aren't re-mapped mid-connection (#51).
 - **`seed-data`** (prestart) / the `traefik` task's background `sync_loop` —
   ACME cert storage (`acme.json`) and the Consul-catalog-independent
   `dynamic.yml` are synced to/from `/Volumes/Cosmonautical/traefik/persistent`

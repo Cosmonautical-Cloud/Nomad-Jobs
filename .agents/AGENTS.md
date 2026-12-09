@@ -46,6 +46,17 @@ if you're already editing that section.
 - Three Nomad + Consul server/client nodes, all macOS/Darwin Mac
   minis/Studios: `cassiopeia`, `taurus`, `orion` — reachable via SSH
   using those short hostnames.
+- **They aren't the only clients in the datacenter.** `hubble`
+  (10.10.37.67, Intel Mac, `iot` inventory group) is a raw_exec-only client
+  in `cosmonautical` too, for zigbee2mqtt. An unconstrained raw_exec job can
+  land there and fail, since it has none of the Apple Silicon Homebrew paths.
+  See the checklist below.
+- **taurus and orion are multi-homed.** Each has a Thunderbolt link address
+  (172.31.250.1 / .2, used by `mlx`) besides its 10.10.37.0/24 LAN address,
+  and Nomad may fingerprint a port's address as IPv6. Anything that needs the
+  node's LAN IP should use `attr.unique.network.ip-address` and check it's on
+  10.10.37.0/24, never "the first `inet` in `ifconfig`" (see `traefik`'s
+  `update-port-forward`, Nomad-Jobs#56).
 - **cosmonautical and jellify are datacenters within the same single Nomad
   region** — confirmed via `curl 127.0.0.1:4646/v1/nodes` from `cassiopeia`
   listing both datacenters' hosts. Consul is likewise shared cluster-wide
@@ -343,7 +354,33 @@ bare `apply` will be forgiving.
    as one missing a README. `tests/test_conventions.py` now enforces this
    (and the README/`main.tf` requirements above) in CI — see the top-level
    README's "Testing" section.
-4. If it's already running (migrated from the legacy repo), `terraform
+4. **Unpinned `raw_exec` jobs need the cosmonautical constraint**, or they
+   can be placed on `hubble` (see "Cluster topology"):
+
+   ```hcl
+   constraint {
+     attribute = "${meta.inventory_groups}"
+     operator  = "set_contains"
+     value     = "cosmonautical"
+   }
+   ```
+
+   Jobs pinned to a host by `attr.unique.hostname` and container-only jobs
+   don't need it (Nomad-Jobs#43).
+5. **Don't use `<service>.service.consul` in `raw_exec` jobs.** Go binaries
+   (and anything else that skips the macOS system resolver) ignore
+   `/etc/resolver/consul` and ask the router, which can't resolve `.consul`.
+   Render addresses with a `template` `{{ range service "<name>" }}` instead,
+   so a failover also restarts the task (Nomad-Jobs#30/#31).
+6. **Sticky ephemeral disks migrate each task's `local/`.** Old artifacts
+   sit next to new ones after a version bump, so never glob the artifact
+   dir. Fetch artifacts into the task's `tmp/`, which isn't migrated
+   (Nomad-Jobs#48).
+7. **`seed-data` prestarts must check `.seeded` before waiting on NFS**, so
+   a same-node restart works during an NFS outage (Nomad-Jobs#49/#50). Any
+   `kill_timeout` above 30s is silently capped to the client's
+   `max_kill_timeout`, so a shutdown sync has to finish within 30s.
+8. If it's already running (migrated from the legacy repo), `terraform
    import nomad_job.<id> <id>` and verify a true no-op `plan` before ever
    letting Semaphore `apply` — see "Terraform import workflow" below for
    why this matters more than it might seem.
