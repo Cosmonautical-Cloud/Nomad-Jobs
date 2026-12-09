@@ -160,7 +160,7 @@ job "mlx" {
 
         options {
           archive  = "zip"
-          checksum = "sha256:b936899bf70be332514f79d405d9c5ffaf9b3a76b9a300b6d377e3b5bc6ecb83"
+          checksum = "sha256:c2fb77e3002ee32e993f964a0f5edb2df289bf4e20ca0cc4f0b82e0668910c02"
         }
       }
 
