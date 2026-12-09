@@ -10,6 +10,16 @@ repo made.
 
 Newest entries first, grouped by job.
 
+## mlx
+
+### 2026-12-09
+
+- **rank0's uv artifact checksum fixed.** Renovate's uv 0.13.13 bump (#52) set a checksum that
+  doesn't match PyPI's `uv-0.13.13-py3-none-macosx_11_0_arm64.whl`. ae2b417 corrected it for
+  rank1 and open-webui but missed rank0. rank0's `install` task failed with `Checksums did not
+  match` (got `c2fb77e3…`), so mlx had been down since the 01:09 deploy, with rank1 waiting in
+  its restart delay for a rank0 to join.
+
 ## Server-pinned raw_exec jobs
 
 ### 2026-12-09
