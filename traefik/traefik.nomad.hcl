@@ -63,10 +63,12 @@ login_headers=$(curl -sk -c "$cookie_jar" -D - -o /dev/null -X POST "$unifi_host
 
 csrf=$(echo "$login_headers" | grep -i "^x-csrf-token" | tail -1 | awk '{print $2}' | tr -d '\r')
 
-host_ip="$NOMAD_IP_web"
+host_ip="{{ env "attr.unique.network.ip-address" }}"
 case "$host_ip" in
-  *:*|"")
-    host_ip=$(/sbin/ifconfig | awk '/inet /{print $2}' | grep -v '^127\.' | head -1)
+  10.10.37.*) ;;
+  *)
+    echo "refusing to update port-forwards: node address '$host_ip' is not on 10.10.37.0/24" >&2
+    exit 1
     ;;
 esac
 

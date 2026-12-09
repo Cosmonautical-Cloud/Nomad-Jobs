@@ -307,6 +307,17 @@ Newest entries first, grouped by job.
 
 ## traefik
 
+### 2026-12-09
+
+- **`update-port-forward` now uses the node's advertised address
+  (`attr.unique.network.ip-address`) and refuses anything off
+  `10.10.37.0/24`** (#55). When the alloc moved to orion, Nomad gave the
+  `web` port orion's IPv6 address (every other port got `10.10.37.27`). The
+  script's IPv6 fallback took the first `inet` from `ifconfig`, which was
+  `en3`, the Thunderbolt 5 link to taurus (`172.31.250.2`). Every UniFi rule
+  was pointed there, so public ingress went nowhere while the script logged
+  success. taurus has the same link, so it was exposed too.
+
 ### 2026-12-06
 
 - **Added a `bedrock-signaling` TCP entrypoint on `:19132`, next to the
