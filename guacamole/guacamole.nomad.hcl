@@ -1,5 +1,11 @@
 job "guacamole" {
   datacenters = ["cosmonautical"]
+
+  constraint {
+    attribute = "${meta.inventory_groups}"
+    operator  = "set_contains"
+    value     = "cosmonautical"
+  }
   type        = "service"
 
   group "guacamole" {
