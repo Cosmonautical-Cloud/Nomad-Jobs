@@ -513,7 +513,7 @@ EOT
       driver = "container"
 
       config {
-        image = "ghcr.io/home-assistant/home-assistant:2026.11.2"
+        image = "ghcr.io/home-assistant/home-assistant:2026.12.0"
         ports = ["http", "homekit"]
 
         volumes = [

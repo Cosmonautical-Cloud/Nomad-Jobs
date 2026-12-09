@@ -200,6 +200,10 @@ entryPoints:
     address: ":25565"
   bedrock:
     address: ":19132/udp"
+    udp:
+      timeout: 60s
+  bedrock-signaling:
+    address: ":19132/tcp"
   valheim-game:
     address: ":2456/udp"
   valheim-query:

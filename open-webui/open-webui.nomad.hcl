@@ -30,21 +30,21 @@ job "open-webui" {
       }
 
       artifact {
-        source      = "https://files.pythonhosted.org/packages/py3/u/uv/uv-0.13.9-py3-none-macosx_11_0_arm64.whl"
-        destination = "local/uv"
+        source      = "https://files.pythonhosted.org/packages/py3/u/uv/uv-0.13.12-py3-none-macosx_11_0_arm64.whl"
+        destination = "tmp/uv"
 
         options {
           archive  = "zip"
-          checksum = "sha256:66c512266d633bef48384a1f53003f41f2a8e7b36fe6e7fbfd3e0fd52d96fa63"
+          checksum = "sha256:b936899bf70be332514f79d405d9c5ffaf9b3a76b9a300b6d377e3b5bc6ecb83"
         }
       }
 
       artifact {
-        source      = "https://files.pythonhosted.org/packages/py3/o/open-webui/open_webui-0.13.4-py3-none-any.whl"
-        destination = "local/wheels"
+        source      = "https://files.pythonhosted.org/packages/py3/o/open-webui/open_webui-0.13.5-py3-none-any.whl"
+        destination = "tmp/wheels"
 
         options {
-          checksum = "sha256:8cabd1c68c8dde3b88c49223b45c68fdfdc428d00239056303a007bd334b62dd"
+          checksum = "sha256:1ec6a9ea4cc89a8512db5baab877dae1c51d6535077a12d10d06a3136a9368b6"
         }
       }
 
@@ -58,12 +58,12 @@ job "open-webui" {
           "-c",
           <<-EOT
           set -eu
-          uv=$(echo "$NOMAD_TASK_DIR"/uv/uv-*.data/scripts/uv)
+          uv=$(echo "$NOMAD_TASK_DIR"/../tmp/uv/uv-*.data/scripts/uv)
           chmod +x "$uv"
           venv="$NOMAD_ALLOC_DIR/venv"
           if [ ! -e "$venv/.installed" ]; then
             "$uv" venv --clear --managed-python --python 3.12 "$venv"
-            "$uv" pip install --python "$venv/bin/python" "$NOMAD_TASK_DIR"/wheels/*.whl
+            "$uv" pip install --python "$venv/bin/python" "$NOMAD_TASK_DIR"/../tmp/wheels/*.whl
             touch "$venv/.installed"
           fi
           mkdir -p "$NOMAD_ALLOC_DIR/data/open-webui"

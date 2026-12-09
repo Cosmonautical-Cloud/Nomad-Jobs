@@ -12,7 +12,7 @@ Newest entries first, grouped by job.
 
 ## Server-pinned raw_exec jobs
 
-### 2026-11-29
+### 2026-12-09
 
 - **Constrained to the `cosmonautical` inventory group** (`${meta.inventory_groups}`
   `set_contains "cosmonautical"`): guacamole, keycloak, nextcloud (+ cron, preview-generate,
@@ -29,6 +29,61 @@ Newest entries first, grouped by job.
   `seaweedfs-data` host volume, so it's never placed there).
 - `nomad job plan`: in-place for every running group, Postgres and Redis included, so no
   restarts. Semaphore's plan replaces its failed hubble alloc.
+## romm
+
+### 2026-12-04
+
+- **assets/config/resources are local; NFS is only a backup.** Same fix as
+  dispatcharr's 2026-12-03 entry: RomM had to be restarted by hand on
+  2026-11-30 and 2026-12-02 during the NFS trouble. The container now binds
+  `$NOMAD_ALLOC_DIR/romm-data/{assets,config,resources}` on a sticky,
+  migrating 4 GB ephemeral disk (~1.6 GB in use at the time). `seed-data`
+  restores `/Volumes/Cosmonautical/romm` into a fresh alloc and skips NFS
+  entirely once seeded, so a restart during an NFS outage still comes up.
+  `sync-data` rsyncs
+  `assets/` back every 2 minutes and `resources/` every 30, both on
+  shutdown, without `--delete`.
+- `ensure-config` is folded into `seed-data` and writes `config.yml` into
+  the local `config/` dir: Nomad starts prestart tasks in parallel, so a
+  separate task could race the seed's rsync.
+- `/Volumes/ROMs` (1.3 TB, shared with `nextcloud-roms-scan`) stays a
+  direct NFS bind mount, so a stale ROM library mount still breaks scans and
+  downloads.
+- `kill_timeout` is `30s`, the client's `max_kill_timeout`; dispatcharr's
+  `60s` is silently capped to that.
+
+## dispatcharr
+
+### 2026-12-05
+
+- **`seed-data` skips NFS once seeded.** It used to wait up to 60s for the
+  Cosmonautical NFS mount before checking `.seeded`, so even a restart on
+  the same node, with `/data` already local, failed while NFS was down. It
+  now checks `.seeded` first and only waits for NFS when it has to restore,
+  the same as romm and penpot (2026-12-04).
+- `sync-data`'s `kill_timeout` is `30s`, the client's `max_kill_timeout`.
+  The `60s` it had was silently capped to that anyway.
+
+### 2026-12-03
+
+- **`/data` is local; NFS is only a backup.** Container tasks' NFS bind
+  mounts kept going stale (EBADF on `/data/plugins`, 2026-11-29 and
+  2026-11-30) while the host's own mount was fine. Both containers now bind
+  only `$NOMAD_ALLOC_DIR/dispatcharr-data` on a sticky, migrating ephemeral
+  disk, the same pattern as the jellify game servers. `seed-data` restores
+  it from `/Volumes/Cosmonautical/dispatcharr` on a fresh alloc;
+  `sync-data` rsyncs it back every 5 minutes and on shutdown.
+- **Fixes a reschedule trap.** #35 dropped the orion pin, but `/data` was
+  still the host path `~/dispatcharr-local/data`, which only exists on
+  orion. Anywhere else it would have started with an empty `/data`.
+- The volume binds spell out `/opt/nomad/alloc/${NOMAD_ALLOC_ID}/alloc/...`:
+  `nomad-driver-container` reports image isolation, so `${NOMAD_ALLOC_DIR}`
+  in task config interpolates to the in-container `/alloc`.
+- `/Volumes/Cosmonautical/dispatcharr` was seeded by hand from orion's
+  `~/dispatcharr-local/data` (minus `cache/`, `logs/`, and the unused
+  embedded-Postgres `db/`) plus the old `dispatcharr-plugins` share. The old
+  `dispatcharr-{backups,recordings,uploads,plugins}` shares and orion's
+  local dir are no longer used.
 
 ## ollama
 
@@ -95,6 +150,17 @@ Newest entries first, grouped by job.
   is what taurus has left while Ollama keeps its 8 GB.
 
 ## open-webui
+
+### 2026-12-04
+
+- **`install` artifacts moved from `local/` to `tmp/`.** The sticky
+  ephemeral disk migrates each task's `local/` into the new alloc, so the
+  uv 0.13.9 → 0.13.12 / open-webui 0.13.4 → 0.13.5 bump left both versions
+  side by side. The `uv-*.data` glob then matched two paths, `chmod` failed,
+  and `install` crash-looped until the alloc failed. The task's `tmp/` isn't
+  migrated, so each alloc only sees the artifacts from its own job version.
+  (The venv was never affected: it lives in `alloc/`, outside `alloc/data`,
+  so it's rebuilt for every new alloc.)
 
 ### 2026-11-24
 
@@ -240,6 +306,22 @@ Newest entries first, grouped by job.
     the Mac is still on the LAN at the same address.
 
 ## traefik
+
+### 2026-12-06
+
+- **Added a `bedrock-signaling` TCP entrypoint on `:19132`, next to the
+  existing `bedrock` UDP one.** Geyser now defaults to NetherNet and has
+  dropped RakNet-only mode (GeyserMC 2026-10-26 / 2026-10-31). Every Bedrock
+  join starts with an HTTP signaling request to Geyser on TCP 19132, then
+  moves to WebRTC on UDP 19132. With only the UDP entrypoint, signaling hit a
+  closed port on this host and every client failed with "Terracotta" /
+  `InitialConnection-149`. The jellify `minecraft` job tags its
+  `minecraft-bedrock` service with the matching TCP router.
+- **Raised the `bedrock` entrypoint's UDP session timeout from Traefik's 3s
+  default to 60s.** A WebRTC session pins to its 5-tuple. If Traefik expires
+  the session during a gap in client traffic and opens a new one, Geyser sees
+  a different source port and the connection breaks. RakNet tolerated this;
+  NetherNet doesn't.
 
 ### 2026-10-13
 
