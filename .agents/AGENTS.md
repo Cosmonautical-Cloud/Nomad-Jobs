@@ -252,6 +252,14 @@ name and hardcodes the verb, use `Cosmonautical`. Current state:
 Keep a provider's internal ID (for example Semaphore's `keycloak` key, which
 appears in its redirect URL) as-is. Only change the label people see.
 
+## Health checks
+
+The tier 1/2/3 health check procedure, and every dated run's results, live in
+`~/Workspace/Cosmonautical/AGENTS.md` ("Tier 1/2/3 health check: how to run it"). Run it after
+any deploy that re-places allocs. **Newly placed allocs can get the node's IPv6 ULA as their port
+`HostIP`** (seen 2026-12-09 on romm, sabnzbd and traefik). The Consul check then fails and Traefik
+404s the route, while the job still shows 1/1 running.
+
 ## Known gotchas
 
 Don't duplicate the legacy repo's gotcha list here — read
