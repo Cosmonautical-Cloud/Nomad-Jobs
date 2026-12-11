@@ -67,7 +67,9 @@ job "keycloak" {
           "--http-enabled=true",
           "--hostname=https://auth.cosmonautical.cloud",
           "--proxy-headers=xforwarded",
-          "--http-management-port=9000"
+          "--http-management-port=9000",
+          "--vault=file",
+          "--vault-dir=${NOMAD_SECRETS_DIR}/vault"
         ]
       }
 
@@ -88,6 +90,16 @@ KEYCLOAK_ADMIN_PASSWORD={{ key "keycloak/BOOTSTRAP_ADMIN_PASSWORD" }}
 EOT
         destination = "secrets/db.env"
         env         = true
+      }
+
+      # Keycloak's file vault: realm config references this as ${vault.smtppassword}
+      # (file name is <realm>_<key>). Read on every use, so no restart on change.
+      template {
+        # Single-line string: a heredoc's trailing newline would end up in the password.
+        data        = "{{ key \"smtp/PASSWORD\" }}"
+        destination = "secrets/vault/cosmonautical_smtppassword"
+        perms       = "0400"
+        change_mode = "noop"
       }
 
       resources {
