@@ -10,6 +10,15 @@ repo made.
 
 Newest entries first, grouped by job.
 
+## keycloak
+
+### 2026-12-11
+
+- **Self-service password reset.** Added Keycloak's file vault (`--vault=file`,
+  `--vault-dir=${NOMAD_SECRETS_DIR}/vault`) with `smtp/PASSWORD` templated into it, so the
+  realm's SMTP password is `${vault.smtppassword}` rather than a copy in the database. The realm's
+  SMTP server (Gmail, same account as Nextcloud) and "Forgot password" are set in the realm itself.
+
 ## mlx
 
 ### 2026-12-09
