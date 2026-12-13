@@ -90,6 +90,10 @@ resource "nomad_job" "open-webui" {
   jobspec = file("${path.module}/open-webui/open-webui.nomad.hcl")
 }
 
+resource "nomad_job" "prowlarr" {
+  jobspec = file("${path.module}/prowlarr/prowlarr.nomad.hcl")
+}
+
 resource "nomad_job" "radarr" {
   jobspec = file("${path.module}/radarr/radarr.nomad.hcl")
 }

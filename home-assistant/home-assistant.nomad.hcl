@@ -5,14 +5,27 @@ locals {
   # (network key, device database) stays on that host's disk instead of NFS.
   zigbee2mqtt_data = "/Users/violet/zigbee2mqtt-local/data"
 
-  node_version        = "24.22.3"
+  # Each `# renovate:` comment lets Renovate track the pin on the line below.
+  # renovate: datasource=node-version depName=node
+  node_version = "24.22.3"
+  # renovate: datasource=npm depName=zigbee2mqtt
   zigbee2mqtt_version = "2.14.3"
-  ldap3_version       = "2.9.1"
+  # renovate: datasource=pypi depName=ldap3
+  ldap3_version = "2.9.1"
 
+  # renovate: datasource=pypi depName=zeroconf
   zeroconf_version = "0.154.0"
 
-  esphome_version                = "2026.11.0"
+  # renovate: datasource=pypi depName=esphome
+  esphome_version = "2026.11.0"
+  # renovate: datasource=pypi depName=esphome-device-builder
   esphome_device_builder_version = "1.28.1"
+
+  # node-red's extra npm packages, installed into /data on every start.
+  # renovate: datasource=npm depName=passport-openidconnect
+  node_red_passport_openidconnect_version = "0.1.2"
+  # renovate: datasource=npm depName=node-red-contrib-home-assistant-websocket
+  node_red_home_assistant_websocket_version = "0.83.0"
 }
 
 job "home-assistant" {
@@ -852,8 +865,8 @@ EOT
           set -eu
           cd /data
           npm install --cache /data/.npm --omit=dev --no-audit --no-fund \
-            passport-openidconnect@0.1.2 \
-            node-red-contrib-home-assistant-websocket@0.83.0
+            passport-openidconnect@${local.node_red_passport_openidconnect_version} \
+            node-red-contrib-home-assistant-websocket@${local.node_red_home_assistant_websocket_version}
           cd /usr/src/node-red
           exec ./entrypoint.sh
           EOT

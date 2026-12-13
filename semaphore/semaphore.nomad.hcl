@@ -107,11 +107,16 @@ job "semaphore" {
           WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'semaphore')\gexec
         SQL
 
+        # The venv lives on the host and outlives allocs, so reinstall
+        # whenever the installed ansible doesn't match the pin.
         venv_dir="/opt/nomad/semaphore-ansible-venv"
-        if [ ! -x "$venv_dir/bin/ansible-playbook" ]; then
-          /opt/homebrew/bin/python3.14 -m venv "$venv_dir"
+        # renovate: datasource=pypi depName=ansible
+        ansible_version="14.4.0"
+        installed="$("$venv_dir/bin/python" -c 'import importlib.metadata as m; print(m.version("ansible"))' 2>/dev/null || true)"
+        if [ "$installed" != "$ansible_version" ]; then
+          [ -x "$venv_dir/bin/python" ] || /opt/homebrew/bin/python3.14 -m venv "$venv_dir"
           "$venv_dir/bin/pip" install --upgrade pip
-          "$venv_dir/bin/pip" install "ansible==14.4.0"
+          "$venv_dir/bin/pip" install "ansible==$ansible_version"
         fi
 
         bin_dir="$NOMAD_ALLOC_DIR/semaphore"

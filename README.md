@@ -43,6 +43,7 @@ datacenter: [`Jellify/Nomad-Jobs`](https://github.com/Jellify-Music/Nomad-Jobs)
 - [`lidarr`](lidarr)
 - [`mlx`](mlx)
 - [`open-webui`](open-webui)
+- [`prowlarr`](prowlarr)
 - [`radarr`](radarr)
 - [`romm`](romm)
 - [`sabnzbd`](sabnzbd)
@@ -96,6 +97,8 @@ datacenter: [`Jellify/Nomad-Jobs`](https://github.com/Jellify-Music/Nomad-Jobs)
 │   └── mlx.nomad.hcl
 ├── open-webui/
 │   └── open-webui.nomad.hcl
+├── prowlarr/
+│   └── prowlarr.nomad.hcl
 ├── radarr/
 │   └── radarr.nomad.hcl
 ├── romm/
