@@ -10,6 +10,24 @@ repo made.
 
 Newest entries first, grouped by job.
 
+## Renovate coverage (prowlarr, deemix, home-assistant, semaphore)
+
+### 2026-12-13
+
+An audit of every version running on the cluster found pins Renovate couldn't see:
+- **prowlarr was in neither repo**, running the untagged `linuxserver/prowlarr` image. Added here
+  as it was registered (job v8), with the image pinned to `3.1.0.5799-ls172` (what `latest`
+  points at today) and a `versioning` rule for linuxserver's `<version>-ls<build>` tags.
+  Terraform's first apply re-registers the existing job; no `terraform import` needed (see the
+  README's "How these ended up under Terraform").
+- **deemix** ran `:latest`. Pinned to `v4.8.0`, the same digest `latest` points at today.
+- **home-assistant**'s node, zigbee2mqtt, ldap3, zeroconf and esphome locals, and node-red's two
+  npm packages (moved into locals), now carry `# renovate:` comments. A new regex manager reads
+  them, the same one the jellify repo uses. The esphome pair is grouped into one PR.
+- **semaphore**'s `ansible==` pin is tracked the same way. Its venv is on the host and was only
+  installed when missing, so a bump would never have applied. It now reinstalls when the
+  installed version doesn't match the pin.
+
 ## mlx
 
 ### 2026-12-09

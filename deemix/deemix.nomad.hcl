@@ -16,7 +16,7 @@ job "deemix" {
       driver = "container"
 
       config {
-        image = "ghcr.io/bambanah/deemix:latest"
+        image = "ghcr.io/bambanah/deemix:v4.8.0"
         ports = ["http"]
 
         volumes = [

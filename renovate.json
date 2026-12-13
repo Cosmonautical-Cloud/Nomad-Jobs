@@ -102,6 +102,15 @@
         "files\\.pythonhosted\\.org/packages/py3/[a-z]/(?<depName>[a-z0-9-]+)/[A-Za-z0-9_]+-(?<currentValue>[0-9.]+)-"
       ],
       "datasourceTemplate": "pypi"
+    },
+    {
+      "customType": "regex",
+      "description": "Versions in Nomad job specs annotated with a `# renovate:` comment on the line above (home-assistant's locals, semaphore's ansible). Same manager as the jellify sibling repo",
+      "managerFilePatterns": ["/\\.nomad\\.hcl$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n[^=\\n]+=\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}"
     }
   ],
   "packageRules": [
@@ -110,6 +119,17 @@
       "prBodyNotes": [
         "This manager only tracks the release version - it can't recompute the sha256 checksum the job spec's `artifact`/bootstrap script verifies against. Do **not** merge this PR as-is: use it as a signal that a release exists, then update the download URL and checksum by hand (download the new release, compute its sha256, update both in the `.nomad.hcl` file), same as past version bumps recorded in `CHANGELOG.md`."
       ]
+    },
+    {
+      "description": "linuxserver.io tags are <upstream version>-ls<build>, which the default docker versioning can't order",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["linuxserver/prowlarr"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)-ls(?<revision>\\d+)$"
+    },
+    {
+      "description": "esphome and esphome-device-builder are installed together into one venv, so bump them in one PR",
+      "matchDepNames": ["esphome", "esphome-device-builder"],
+      "groupName": "esphome"
     }
   ]
 }
