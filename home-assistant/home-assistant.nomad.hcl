@@ -14,7 +14,7 @@ locals {
   ldap3_version = "2.9.1"
 
   # renovate: datasource=pypi depName=zeroconf
-  zeroconf_version = "0.154.0"
+  zeroconf_version = "0.154.1"
 
   # renovate: datasource=pypi depName=esphome
   esphome_version = "2026.11.0"
