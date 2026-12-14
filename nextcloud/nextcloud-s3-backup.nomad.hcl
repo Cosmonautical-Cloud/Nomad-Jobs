@@ -18,7 +18,7 @@ job "nextcloud-s3-backup" {
       driver = "raw_exec"
 
       artifact {
-        source      = "https://downloads.rclone.org/v1.76.0/rclone-v1.76.0-osx-arm64.zip"
+        source      = "https://downloads.rclone.org/v1.76.1/rclone-v1.76.1-osx-arm64.zip"
         destination = "local/"
 
         options {
