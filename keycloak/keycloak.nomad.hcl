@@ -51,7 +51,7 @@ job "keycloak" {
       driver = "raw_exec"
 
       artifact {
-        source      = "https://github.com/keycloak/keycloak/releases/download/26.8.2/keycloak-26.8.2.tar.gz"
+        source      = "https://github.com/keycloak/keycloak/releases/download/26.8.4/keycloak-26.8.2.tar.gz"
         destination = "local/"
         options {
           checksum = "sha256:dd124787283918bc597628887168333465ee2a811a389e0003569e52be7e487f"
