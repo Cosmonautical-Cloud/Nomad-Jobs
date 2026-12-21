@@ -9,7 +9,7 @@ locals {
   # renovate: datasource=node-version depName=node
   node_version = "24.22.3"
   # renovate: datasource=npm depName=zigbee2mqtt
-  zigbee2mqtt_version = "2.14.3"
+  zigbee2mqtt_version = "2.14.4"
   # renovate: datasource=pypi depName=ldap3
   ldap3_version = "2.9.1"
 
