@@ -120,6 +120,33 @@ job "mlx" {
             grace = "2m"
           }
         }
+
+        check {
+          name     = "generation"
+          type     = "script"
+          command  = "/bin/sh"
+          interval = "5m"
+          timeout  = "150s"
+
+          args = [
+            "-c",
+            <<-EOT
+            model=$(cat $(ls -tr "$NOMAD_ALLOC_DIR"/logs/mlx.stderr.[0-9]*) | sed -n 's#.*huggingface.co/api/models/\(.*\)/revision/main.*#\1#p' | tail -n 1)
+            [ -n "$model" ] || { echo "no model loaded yet"; exit 0; }
+            curl -sS -m 120 -o /dev/null "http://127.0.0.1:$NOMAD_PORT_api/v1/chat/completions" \
+              -H 'Content-Type: application/json' \
+              -d '{"model":"'"$model"'","max_tokens":1,"messages":[{"role":"user","content":"ping"}]}'
+            code=$?
+            [ "$code" -ne 28 ] || { echo "$model: no reply in 120s"; exit 2; }
+            echo "$model: curl exit $code"
+            EOT
+          ]
+
+          check_restart {
+            limit = 3
+            grace = "5m"
+          }
+        }
       }
 
       restart {
@@ -247,8 +274,8 @@ job "mlx" {
       }
 
       restart {
-        attempts = 10
-        interval = "30m"
+        attempts = 3
+        interval = "2m"
         delay    = "15s"
         mode     = "delay"
       }

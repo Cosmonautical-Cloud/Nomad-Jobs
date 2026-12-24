@@ -30,6 +30,16 @@ An audit of every version running on the cluster found pins Renovate couldn't se
 
 ## mlx
 
+### 2026-12-24
+
+- **Added a `generation` check and shortened rank 1's restart delay.** Rank 1 died twice with
+  `[METAL] ... kIOGPUCommandBufferCallbackErrorTimeout` (Dec 15 and Dec 24), each time on the
+  first request after days idle. Rank 0 kept spinning with `/health` at 200, so nothing restarted
+  it, and the second hang failed a Jellify release. On Dec 24, 7.6 GB of rank 0's 8.8 GB of GPU
+  memory was swapped out. The likely cause is that rank 1's GPU times out waiting for rank 0 to
+  page the weights back in, though this hasn't been reproduced. A one-token request every
+  5 minutes should prevent that, and restarts rank 0 if it does hang.
+
 ### 2026-12-09
 
 - **rank0's uv artifact checksum fixed.** Renovate's uv 0.13.13 bump (#52) set a checksum that

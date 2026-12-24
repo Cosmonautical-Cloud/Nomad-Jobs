@@ -45,6 +45,21 @@ Notable pieces:
   restarts it once rank 0 has been down for a minute. Its 5-minute grace
   covers rank 0 waiting for it and both loading the model. Both groups
   restart in `delay` mode, so neither gives up while the other is down.
+- **The `generation` check keeps the model warm and catches hangs.** If rank 1
+  dies mid-request, rank 0 can spin forever while `/health` stays 200. So every
+  5 minutes a script check on rank 0 asks for one token. That also touches the
+  weights on both hosts, so macOS shouldn't swap them out while idle. Three
+  timeouts in a row (120s each) restart rank 0, 15-20 minutes after a hang.
+  - It asks for the last model named in rank 0's own log, because naming any
+    other model would swap out the one in use. With no model in the log yet,
+    it passes without sending anything.
+  - Only a timeout fails it. A refused connection passes, since `/health`
+    already covers rank 0 being down or waiting for rank 1.
+  - A model download or a queue that blocks replies for over 10 minutes also
+    triggers the restart. Downloads resume on the next request.
+- **Rank 1 retries at least every couple of minutes** (3 attempts per 2m), so
+  it's there when a restarted rank 0 waits for it. With 10 per 30m it could
+  sit in a restart delay of over 20 minutes.
 - **Memory.** Each host holds half the model. Rank 1 reserves only 2 GB in
   Nomad, since Nomad has little of orion left to hand out. raw_exec memory isn't enforced on macOS, and orion
   has far more free in practice.
