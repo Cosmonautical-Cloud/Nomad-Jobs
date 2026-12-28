@@ -111,7 +111,7 @@ job "semaphore" {
         # whenever the installed ansible doesn't match the pin.
         venv_dir="/opt/nomad/semaphore-ansible-venv"
         # renovate: datasource=pypi depName=ansible
-        ansible_version="14.4.0"
+        ansible_version="14.7.0"
         installed="$("$venv_dir/bin/python" -c 'import importlib.metadata as m; print(m.version("ansible"))' 2>/dev/null || true)"
         if [ "$installed" != "$ansible_version" ]; then
           [ -x "$venv_dir/bin/python" ] || /opt/homebrew/bin/python3.14 -m venv "$venv_dir"
