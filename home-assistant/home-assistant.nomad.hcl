@@ -852,7 +852,7 @@ EOT
       driver = "container"
 
       config {
-        image      = "nodered/node-red:5.0.10"
+        image      = "nodered/node-red:5.0.12"
         ports      = ["http"]
         entrypoint = "/bin/sh"
 
