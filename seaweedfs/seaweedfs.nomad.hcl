@@ -2,6 +2,13 @@ job "seaweedfs" {
   datacenters = ["cosmonautical"]
   type        = "system"
 
+  # hubble is in this datacenter too, but isn't a SeaweedFS host.
+  constraint {
+    attribute = "${meta.inventory_groups}"
+    operator  = "set_contains"
+    value     = "cosmonautical"
+  }
+
   update {
     max_parallel     = 1
     min_healthy_time = "15s"
